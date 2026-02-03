@@ -108,11 +108,13 @@ FROM Rooms
 WHERE price_per_night > 1000000 
    OR room_status = 'Maintenance' 
    OR room_type = 'Suite';
+   
 -- C2
 SELECT full_name, email
 FROM Guests
 WHERE email LIKE '%@gmail.com' 
   AND loyalty_points BETWEEN 50 AND 300;
+  
 -- C3
 SELECT * FROM Bookings
 ORDER BY total_charge DESC
@@ -131,6 +133,7 @@ SELECT
 FROM Bookings b
 JOIN Guests g ON b.guest_id = g.guest_id
 JOIN Guest_Profiles gp ON g.guest_id = gp.guest_id;
+
 -- C2
 SELECT g.full_name, SUM(b.total_charge) as total_spent
 FROM Guests g
@@ -138,6 +141,7 @@ JOIN Bookings b ON g.guest_id = b.guest_id
 WHERE b.booking_status = 'Completed'
 GROUP BY g.guest_id, g.full_name
 HAVING SUM(b.total_charge) > 20000000;
+
 -- C3
 SELECT * FROM Rooms 
 WHERE price_per_night = (
@@ -152,6 +156,7 @@ WHERE price_per_night = (
 ##PHẦN 4: INDEX VÀ VIEW (10 ĐIỂM)
 -- C1
 CREATE INDEX idx_booking_status_date ON Bookings(booking_status, created_at);
+
 -- C2
 CREATE VIEW vw_guest_booking_stats AS
 SELECT 
@@ -177,6 +182,7 @@ BEGIN
     END IF;
 END //
 DELIMITER ;
+
 -- C2
 DELIMITER //
 CREATE TRIGGER trg_update_loyalty_points
@@ -195,16 +201,40 @@ DELIMITER ;
 
 
 
+
+-- Test
 ## PHẦN 6: STORED PROCEDURE (20 ĐIỂM)
 -- C1
+DROP PROCEDURE IF EXISTS sp_get_room_status;
 DELIMITER //
-CREATE PROCEDURE sp_get_room_status(IN p_room_id INT)
+CREATE PROCEDURE sp_get_room_status(IN tmp_room_id INT)
 BEGIN
+	DECLARE rm_status VARCHAR(20);
+	SELECT room_id INTO rm_status FROM Rooms WHERE room_id = tmp_room_id; 
+--  Đề
+-- 'Phòng trống' nếu room_status = 'Available'​
+-- 'Đang có khách' nếu room_status = 'Occupied'​
+-- 'Bảo trì' nếu room_status = 'Maintenance'
+
+	IF rm_status = 'Available' THEN 
+        SELECT 'Phòng trống' AS Message;
+
+    ELSEIF rm_status = 'Occupied' THEN 
+        SELECT 'Đang có khách' AS Message;
+
+    ELSEIF rm_status = 'Maintenance' THEN 
+        SELECT 'Bảo trì' AS Message;
+    ELSE 	
+        SELECT 'Không tìm thấy phòng' AS Message;
+    END IF;
 END//
 DELIMITER ;
+
+-- Test2
 -- C2
 DELIMITER //
-CREATE PROCEDURE sp_cancel_booking(IN p_booking_id INT)
+CREATE PROCEDURE sp_cancel_booking(IN tmp_booking_id INT)
 BEGIN
+		-- ZZZ
 END //
 DELIMITER ;
